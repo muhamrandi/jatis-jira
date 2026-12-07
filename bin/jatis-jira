@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+# Resolve symlinks portably (macOS / Linux) so both `npm link` and ~/.local/bin work.
+SCRIPT_PATH="$0"
+while [ -L "$SCRIPT_PATH" ]; do
+  LINK_TARGET="$(readlink "$SCRIPT_PATH")"
+  case "$LINK_TARGET" in
+    /*) SCRIPT_PATH="$LINK_TARGET" ;;
+    *) SCRIPT_PATH="$(dirname "$SCRIPT_PATH")/$LINK_TARGET" ;;
+  esac
+done
+
+ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")/.." && pwd)"
+
+for candidate in \
+  "$HOME/.nvm/versions/node/v24.22.1/bin/node" \
+  "$HOME"/.nvm/versions/node/v2*/bin/node \
+  "$HOME"/.nvm/versions/node/v18*/bin/node \
+  /opt/homebrew/bin/node \
+  "$(command -v node 2>/dev/null || true)"; do
+  if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+    exec "$candidate" "$ROOT_DIR/src/cli.cjs" "$@"
+  fi
+done
+
+echo "jatis-jira: Node.js (>=20) binary not found" >&2
+exit 127

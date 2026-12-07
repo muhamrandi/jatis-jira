@@ -1,0 +1,17 @@
+{
+  "name": "jatis-jira",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency Jira Cloud CLI to fetch issues, Agile board lists, ADF Markdown descriptions, and attachments.",
+  "main": "./src/cli.cjs",
+  "bin": {
+    "jatis-jira": "./bin/jatis-jira",
+    "jira-get": "./bin/jatis-jira"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
