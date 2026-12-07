@@ -82,6 +82,33 @@ describe('jatis-jira CLI E2E', () => {
         return
       }
 
+      if (req.url.startsWith('/rest/api/3/issue/TRAV-1')) {
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(
+          JSON.stringify({
+            key: 'TRAV-1',
+            fields: {
+              summary: 'Traversal check',
+              issuetype: { name: 'Bug' },
+              status: { name: 'In Progress' },
+              priority: { name: 'Low' },
+              attachment: [
+                {
+                  id: '../../evil',
+                  filename: '../secret.png',
+                  mimeType: 'image/png',
+                  size: 4,
+                  content: `${baseUrl}/att/101`,
+                },
+              ],
+              description: null,
+              comment: { comments: [] },
+            },
+          })
+        )
+        return
+      }
+
       if (req.url.startsWith('/rest/api/3/issue/SMBAVA-5179')) {
         res.writeHead(200, { 'Content-Type': 'application/json' })
         res.end(
@@ -317,5 +344,129 @@ describe('jatis-jira CLI E2E', () => {
       }),
       (err) => err.code === 3
     )
+  })
+
+  it('rejects untrusted URLs, embedded credentials, and non-HTTPS remote hosts before sending requests', async () => {
+    let rogueHits = 0
+    const rogueServer = http.createServer((req, res) => {
+      rogueHits += 1
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end('{}')
+    })
+    await new Promise((r) => rogueServer.listen(0, '127.0.0.1', r))
+    const roguePort = rogueServer.address().port
+
+    try {
+      await assert.rejects(
+        execFile(process.execPath, [BIN_CJS_PATH, `http://127.0.0.1:${roguePort}/browse/SMBAVA-5179`], {
+          env: envBase,
+        }),
+        (err) => err.code === 1 && /Untrusted Jira host/i.test(err.stderr)
+      )
+
+      await assert.rejects(
+        execFile(process.execPath, [BIN_CJS_PATH, 'https://situs-jahat.com/browse/ABC-1'], {
+          env: envBase,
+        }),
+        (err) => err.code === 1 && /Untrusted Jira host/i.test(err.stderr)
+      )
+
+      await assert.rejects(
+        execFile(
+          process.execPath,
+          [BIN_CJS_PATH, `https://support-indivaragroup.atlassian.net@127.0.0.1:${roguePort}/browse/ABC-1`],
+          { env: envBase }
+        ),
+        (err) => err.code === 1
+      )
+
+      await assert.rejects(
+        execFile(process.execPath, [BIN_CJS_PATH, 'SMBAVA-5179'], {
+          env: { ...envBase, JIRA_BASE_URL: 'http://situs-jahat.com' },
+        }),
+        (err) => err.code === 1 && /HTTPS is required/i.test(err.stderr)
+      )
+
+      assert.equal(rogueHits, 0)
+    } finally {
+      await new Promise((r) => rogueServer.close(r))
+    }
+  })
+
+  it('refuses cross-origin Jira API redirects and strips Authorization on attachment CDN redirects', async () => {
+    let cdnAuthHeader = 'UNSET'
+    const cdnServer = http.createServer((req, res) => {
+      cdnAuthHeader = req.headers.authorization
+      res.writeHead(200, { 'Content-Type': 'image/png' })
+      res.end(Buffer.from([137, 80, 78, 71]))
+    })
+    await new Promise((r) => cdnServer.listen(0, '127.0.0.1', r))
+    const cdnPort = cdnServer.address().port
+
+    const jiraRedirectServer = http.createServer((req, res) => {
+      if (req.url.startsWith('/rest/api/3/issue/CDN-1')) {
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(
+          JSON.stringify({
+            key: 'CDN-1',
+            fields: {
+              summary: 'Attachment redirect test',
+              attachment: [
+                {
+                  id: '202',
+                  filename: 'cdn.png',
+                  mimeType: 'image/png',
+                  size: 4,
+                  content: `http://127.0.0.1:${jiraRedirectServer.address().port}/att/202`,
+                },
+              ],
+              description: null,
+              comment: { comments: [] },
+            },
+          })
+        )
+        return
+      }
+      if (req.url === '/att/202') {
+        res.writeHead(303, { Location: `http://127.0.0.1:${cdnPort}/media/202.png` })
+        res.end()
+        return
+      }
+      if (req.url.startsWith('/rest/api/3/issue/REDIR-1')) {
+        res.writeHead(302, { Location: `http://127.0.0.1:${cdnPort}/steal` })
+        res.end()
+        return
+      }
+      res.writeHead(404)
+      res.end()
+    })
+    await new Promise((r) => jiraRedirectServer.listen(0, '127.0.0.1', r))
+    const jiraPort = jiraRedirectServer.address().port
+
+    try {
+      const localEnv = { ...envBase, JIRA_BASE_URL: `http://127.0.0.1:${jiraPort}` }
+      await assert.rejects(
+        execFile(process.execPath, [BIN_CJS_PATH, 'REDIR-1'], { env: localEnv }),
+        (err) => err.code === 1 && /cross-origin/i.test(err.stderr)
+      )
+      assert.equal(cdnAuthHeader, 'UNSET')
+
+      const outDir = path.join(tmpDir, 'cdn-out')
+      await execFile(process.execPath, [BIN_CJS_PATH, 'CDN-1', '--out', outDir], { env: localEnv })
+      assert.equal(cdnAuthHeader, undefined)
+      assert.equal(fs.existsSync(path.join(outDir, '202-cdn.png')), true)
+    } finally {
+      await new Promise((r) => jiraRedirectServer.close(r))
+      await new Promise((r) => cdnServer.close(r))
+    }
+  })
+
+  it('sanitizes attachment id and filename against path traversal', async () => {
+    const outDir = path.join(tmpDir, 'safe-att')
+    await execFile(process.execPath, [BIN_CJS_PATH, 'TRAV-1', '--out', outDir], {
+      env: envBase,
+    })
+    const files = fs.readdirSync(outDir)
+    assert.deepEqual(files, ['______evil-secret.png'])
   })
 })

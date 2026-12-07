@@ -197,4 +197,61 @@ describe('jatis-jira MCP server', () => {
     assert.doesNotMatch(responses[2].result.content[0].text, /PROJ-11/)
     assert.equal(responses[3].result.isError, true)
   })
+
+  it('rejects untrusted URLs in jira_get_issue and jira_list_issues without contacting external hosts', async () => {
+    let rogueHits = 0
+    const rogueServer = http.createServer((req, res) => {
+      rogueHits += 1
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end('{}')
+    })
+    await new Promise((r) => rogueServer.listen(0, '127.0.0.1', r))
+    const roguePort = rogueServer.address().port
+
+    try {
+      const responses = await sendStdioRequests(
+        [
+          { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } },
+          { jsonrpc: '2.0', method: 'notifications/initialized' },
+          {
+            jsonrpc: '2.0',
+            id: 2,
+            method: 'tools/call',
+            params: {
+              name: 'jira_get_issue',
+              arguments: { target: `http://127.0.0.1:${roguePort}/browse/PROJ-42`, downloadImages: false },
+            },
+          },
+          {
+            jsonrpc: '2.0',
+            id: 3,
+            method: 'tools/call',
+            params: {
+              name: 'jira_list_issues',
+              arguments: { target: 'https://situs-jahat.com/jira/software/projects/PROJ/boards/99' },
+            },
+          },
+          {
+            jsonrpc: '2.0',
+            id: 4,
+            method: 'tools/call',
+            params: {
+              name: 'jira_get_issue',
+              arguments: { target: `https://support-indivaragroup.atlassian.net@127.0.0.1:${roguePort}/browse/PROJ-42` },
+            },
+          },
+        ],
+        envBase
+      )
+
+      assert.equal(responses[1].result.isError, true)
+      assert.match(responses[1].result.content[0].text, /Untrusted Jira host/i)
+      assert.equal(responses[2].result.isError, true)
+      assert.match(responses[2].result.content[0].text, /Untrusted Jira host/i)
+      assert.equal(responses[3].result.isError, true)
+      assert.equal(rogueHits, 0)
+    } finally {
+      await new Promise((r) => rogueServer.close(r))
+    }
+  })
 })

@@ -1,6 +1,6 @@
 {
   "name": "jatis-jira",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Jatis/Indivara Jira Cloud Automation Toolkit — CLI, MCP server, and cross-agent workflow plugin for Jira ticket inspection, Agile board/JQL queries, attachment downloads, and end-to-end GitLab MR / GitHub PR delivery.",
   "license": "MIT",

@@ -1,6 +1,6 @@
 'use strict'
 
-const { loadConfig } = require('./config.cjs')
+const { UntrustedJiraHostError, loadConfig } = require('./config.cjs')
 const { fetchBoardIssues, fetchIssue, fetchJqlIssues, parseTarget } = require('./client.cjs')
 const { filterIssues, formatIssueListMarkdown, formatIssueMarkdown } = require('./formatters.cjs')
 
@@ -27,6 +27,10 @@ Credentials lookup order:
   1. Env vars: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN
   2. File: ~/.config/jira/credentials.env (override with JIRA_CREDENTIALS_FILE)
   3. macOS Keychain item: service "antigravity-jira"
+
+Security:
+  URL targets must strictly match the configured JIRA_BASE_URL origin
+  (defaults to https://support-indivaragroup.atlassian.net). External hosts are rejected.
 `)
 }
 
@@ -96,7 +100,16 @@ const main = async () => {
     process.exit(1)
   }
 
-  const config = loadConfig(parsedTarget.baseUrlOverride)
+  let config
+  try {
+    config = loadConfig(parsedTarget.baseUrlOverride)
+  } catch (err) {
+    if (err instanceof UntrustedJiraHostError) {
+      console.error(err.message)
+      process.exit(1)
+    }
+    throw err
+  }
   if (!config.valid) {
     console.error(
       `Jira credentials are not configured.\n` +

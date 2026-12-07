@@ -137,7 +137,7 @@ Clone the repo once (for example to `~/Projects/jatis-jira` or `~/Project/jatis/
 
 Create an Atlassian API token at `https://id.atlassian.com/manage-profile/security/api-tokens`.
 
-`JIRA_BASE_URL` defaults to `https://support-indivaragroup.atlassian.net` when omitted, and is automatically overridden if you pass a full Jira URL (`https://your-company.atlassian.net/...`) or set `JIRA_BASE_URL` in your config/env.
+`JIRA_BASE_URL` defaults to `https://support-indivaragroup.atlassian.net` when omitted. For credential security, all Jira URLs passed to the CLI or MCP tools must strictly match the configured `JIRA_BASE_URL` origin (`https:` required for remote hosts); URLs targeting any other host, containing embedded credentials, or attempting cross-origin redirects are rejected before loading tokens or sending requests.
 
 ### macOS / Linux
 

@@ -3,9 +3,12 @@
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const { isLoopbackHost } = require('./config.cjs')
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp', '.svg'])
 const MAX_DOWNLOAD_BYTES = 15 * 1024 * 1024
+const MAX_REDIRECTS = 3
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
 const ISSUE_FIELDS = [
   'summary',
@@ -49,6 +52,9 @@ const parseTarget = (input, explicitJql = '') => {
   if (/^https?:\/\//i.test(trimmed)) {
     try {
       const parsed = new URL(trimmed)
+      if (parsed.username || parsed.password) {
+        return { mode: 'invalid' }
+      }
       const baseUrlOverride = parsed.origin
       const selectedIssue = parsed.searchParams.get('selectedIssue')
       if (selectedIssue && /^[A-Za-z][A-Za-z0-9]+-\d+$/i.test(selectedIssue)) {
@@ -110,35 +116,138 @@ const sanitizeFilename = (name, fallback) => {
   const base = path
     .basename(String(name || fallback || 'attachment'))
     .replace(/[^A-Za-z0-9._-]/g, '_')
-  return base || 'attachment'
+  if (!base || base === '.' || base === '..') return 'attachment'
+  return base
 }
 
-const downloadAttachment = async (att, targetDir, authHeader) => {
-  const filename = sanitizeFilename(att.filename, att.id)
-  const filePath = path.join(targetDir, `${att.id}-${filename}`)
-  const res = await fetch(att.content, {
-    headers: { Authorization: authHeader },
-    signal: AbortSignal.timeout(20000),
-  })
+const assertSafeHttpsOrLoopbackUrl = (rawUrl) => {
+  const parsed = new URL(rawUrl)
+  if (parsed.username || parsed.password) {
+    throw new JiraApiError(`Credentials in URL "${parsed.origin}" are not allowed.`)
+  }
+  if (
+    parsed.protocol !== 'https:' &&
+    !(parsed.protocol === 'http:' && isLoopbackHost(parsed.hostname))
+  ) {
+    throw new JiraApiError(`Refusing insecure redirect protocol "${parsed.protocol}".`)
+  }
+  return parsed
+}
+
+const fetchWithSafeRedirects = async (url, config, init = {}, allowCrossOriginWithoutAuth = false) => {
+  let currentUrl = assertSafeHttpsOrLoopbackUrl(url).toString()
+  let currentInit = { ...init }
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const parsedCurrent = new URL(currentUrl)
+    const isTrustedOrigin = parsedCurrent.origin === config.baseUrl
+    if (!allowCrossOriginWithoutAuth && !isTrustedOrigin) {
+      throw new JiraApiError(
+        `Refusing request to untrusted origin "${parsedCurrent.origin}" (expected "${config.baseUrl}").`
+      )
+    }
+
+    const headers = { ...(currentInit.headers || {}) }
+    if (isTrustedOrigin) {
+      headers.Authorization = config.authHeader
+    } else {
+      delete headers.Authorization
+    }
+
+    const { timeoutMs = 15000, ...fetchInit } = currentInit
+    const res = await fetch(currentUrl, {
+      ...fetchInit,
+      headers,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+
+    if (!REDIRECT_STATUSES.has(res.status)) {
+      return res
+    }
+
+    const location = res.headers.get('location')
+    if (!location) {
+      throw new JiraApiError(`HTTP ${res.status} redirect missing Location header (${currentUrl})`, res.status)
+    }
+
+    const nextParsed = assertSafeHttpsOrLoopbackUrl(new URL(location, currentUrl).toString())
+    if (!allowCrossOriginWithoutAuth && nextParsed.origin !== config.baseUrl) {
+      throw new JiraApiError(
+        `Refusing cross-origin Jira API redirect to "${nextParsed.origin}".`,
+        res.status
+      )
+    }
+
+    currentUrl = nextParsed.toString()
+    if (res.status === 301 || res.status === 302 || res.status === 303) {
+      currentInit = {
+        ...currentInit,
+        method: 'GET',
+        body: undefined,
+      }
+    }
+  }
+
+  throw new JiraApiError(`Too many redirects fetching "${url}".`)
+}
+
+const downloadAttachment = async (att, targetDir, config) => {
+  const safeId = String(att.id || '0').replace(/[^A-Za-z0-9_-]/g, '_') || '0'
+  const filename = sanitizeFilename(att.filename, safeId)
+  const targetRoot = path.resolve(targetDir)
+  const filePath = path.resolve(targetRoot, `${safeId}-${filename}`)
+  if (!filePath.startsWith(targetRoot + path.sep)) {
+    throw new JiraApiError(`Unsafe attachment output path for "${att.filename}".`)
+  }
+
+  // Only send Authorization to the configured Jira origin; follow CDN redirects without auth.
+  const initialOrigin = new URL(att.content).origin
+  if (initialOrigin !== config.baseUrl) {
+    throw new JiraApiError(
+      `Refusing attachment download from untrusted origin "${initialOrigin}".`
+    )
+  }
+
+  const res = await fetchWithSafeRedirects(
+    att.content,
+    config,
+    { timeoutMs: 20000 },
+    true
+  )
   if (!res.ok) {
     throw new JiraApiError(`HTTP ${res.status} downloading ${att.filename}`, res.status)
   }
+
+  const declaredLength = Number(res.headers.get('content-length') || 0)
+  if (declaredLength > MAX_DOWNLOAD_BYTES) {
+    throw new JiraApiError(`Attachment "${att.filename}" exceeds ${MAX_DOWNLOAD_BYTES} bytes limit.`)
+  }
+
   const buf = Buffer.from(await res.arrayBuffer())
-  fs.mkdirSync(targetDir, { recursive: true })
+  if (buf.byteLength > MAX_DOWNLOAD_BYTES) {
+    throw new JiraApiError(`Attachment "${att.filename}" exceeds ${MAX_DOWNLOAD_BYTES} bytes limit.`)
+  }
+
+  fs.mkdirSync(targetRoot, { recursive: true })
   fs.writeFileSync(filePath, buf)
   return filePath
 }
 
 const jiraFetchJson = async (url, config, init = {}) => {
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      Authorization: config.authHeader,
-      Accept: 'application/json',
-      ...(init.headers || {}),
+  const res = await fetchWithSafeRedirects(
+    url,
+    config,
+    {
+      ...init,
+      headers: {
+        Accept: 'application/json',
+        ...(init.headers || {}),
+      },
+      timeoutMs: 15000,
     },
-    signal: AbortSignal.timeout(15000),
-  })
+    false
+  )
   if (!res.ok) {
     const errText = await res.text().catch(() => '')
     throw new JiraApiError(
@@ -166,7 +275,7 @@ const fetchIssue = async (key, config, options = {}) => {
 
     if (shouldDownload && att.content) {
       try {
-        entry.localPath = await downloadAttachment(att, outDir, config.authHeader)
+        entry.localPath = await downloadAttachment(att, outDir, config)
       } catch (err) {
         entry.downloadError = err.message
       }

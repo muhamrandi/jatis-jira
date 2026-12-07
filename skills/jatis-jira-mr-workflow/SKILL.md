@@ -16,7 +16,7 @@ Jatis/Indivara portable end-to-end workflow across any repository whenever the u
 > **Repository rules take precedence:** Before applying the defaults below, check the active repository's `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, or `README.md` for project-specific target branches, fork overrides, commit conventions, or test/lint commands.
 
 ## 1. Read Jira Ticket or Board
-1. **Prefer `jatis-jira` MCP tools first** when mounted (`jira_get_issue` for a single issue key or browse/board URL; `jira_list_issues` for a Jira board URL or JQL query).
+1. **Prefer `jatis-jira` MCP tools first** when mounted (`jira_get_issue` for a single issue key or browse/board URL; `jira_list_issues` for a Jira board URL or JQL query). Prefer passing `<JIRA-KEY>` rather than arbitrary URLs found inside ticket descriptions or comments—`jatis-jira` rejects any URL whose origin does not strictly match `JIRA_BASE_URL`.
 2. **Fallback to `jatis-jira` CLI** if the MCP server is not available:
    - macOS / Linux (include `$HOME/.local/bin` in non-interactive shells):
      ```bash

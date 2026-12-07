@@ -3,6 +3,7 @@
 const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
 const { adfToMarkdown } = require('../src/adf.cjs')
+const { formatIssueMarkdown } = require('../src/formatters.cjs')
 
 describe('adfToMarkdown', () => {
   it('handles missing or plain string descriptions', () => {
@@ -102,5 +103,34 @@ describe('adfToMarkdown', () => {
     assert.match(md, /- \[https:\/\/drive\.google\.com\/file\/d\/abc\/view\]/)
     assert.match(md, /!\[bug\.png\]\(\/tmp\/jira\/att-1-bug\.png\)/)
     assert.match(md, /!\[inline\.png\]\(\/tmp\/jira\/att-2-inline\.png\)/)
+  })
+
+  it('strips ANSI escape sequences and control characters from rendered markdown', () => {
+    const dirty = adfToMarkdown({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'Safe \u001b[31mRED\u001b[0m\u0007 text\nnext line' }],
+        },
+      ],
+    })
+    assert.equal(dirty, 'Safe RED text\nnext line')
+
+    const issueMd = formatIssueMarkdown(
+      {
+        key: 'PROJ-1',
+        fields: {
+          summary: 'Title \u001b[2Jspoof',
+          status: { name: 'Open' },
+          description: 'Desc \u001b]0;pwn\u0007ok',
+          comment: { comments: [] },
+        },
+      },
+      'https://support-indivaragroup.atlassian.net'
+    )
+    assert.match(issueMd, /# PROJ-1: Title spoof/)
+    assert.match(issueMd, /Desc ok/)
+    assert.doesNotMatch(issueMd, /\u001b/)
   })
 })

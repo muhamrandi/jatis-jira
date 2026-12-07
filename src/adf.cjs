@@ -187,10 +187,17 @@ const renderBlockNode = (node, ctx = {}, depth = 0) => {
   }
 }
 
+const stripControlChars = (value) =>
+  String(value ?? '')
+    .replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g, '')
+    .replace(/\u001b[@-Z\\^_]/g, '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g, '')
+
 const adfToMarkdown = (adf, ctx = {}) => {
   if (!adf) return '_No description_'
-  if (typeof adf === 'string') return adf.trim() || '_No description_'
-  const rendered = renderBlockNode(adf, ctx).trim()
+  if (typeof adf === 'string') return stripControlChars(adf).trim() || '_No description_'
+  const rendered = stripControlChars(renderBlockNode(adf, ctx)).trim()
   return rendered || '_No description_'
 }
 
@@ -198,4 +205,5 @@ module.exports = {
   adfToMarkdown,
   renderBlockNode,
   renderInlineNodes,
+  stripControlChars,
 }

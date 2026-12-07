@@ -1,6 +1,6 @@
 'use strict'
 
-const { adfToMarkdown } = require('./adf.cjs')
+const { adfToMarkdown, stripControlChars } = require('./adf.cjs')
 
 const INACTIVE_STATUSES = new Set(['closed', 'done', 'cancelled', 'canceled'])
 
@@ -53,7 +53,7 @@ const formatIssueMarkdown = (issue, baseUrl, ctx = {}) => {
     }
   }
 
-  return lines.join('\n')
+  return stripControlChars(lines.join('\n'))
 }
 
 const filterIssues = (issues = [], options = {}) => {
@@ -133,7 +133,7 @@ const formatIssueListMarkdown = (result, baseUrl, options = {}) => {
     lines.push('')
   }
 
-  return lines.join('\n').trim()
+  return stripControlChars(lines.join('\n').trim())
 }
 
 module.exports = {
