@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "jatis-jira": {
+      "command": "node",
+      "args": [
+        "./bin/jatis-jira-mcp.cjs"
+      ]
+    }
+  }
+}

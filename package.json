@@ -1,11 +1,17 @@
 {
   "name": "jatis-jira",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Zero-dependency Jira Cloud CLI to fetch issues, Agile board lists, ADF Markdown descriptions, and attachments.",
+  "description": "Zero-dependency Jira Cloud CLI, MCP server, and cross-agent Jira-to-MR/PR workflow plugin.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/muhamrandi/jatis-jira.git"
+  },
   "main": "./src/cli.cjs",
   "bin": {
-    "jatis-jira": "./bin/jatis-jira.cjs"
+    "jatis-jira": "./bin/jatis-jira.cjs",
+    "jatis-jira-mcp": "./bin/jatis-jira-mcp.cjs"
   },
   "scripts": {
     "test": "node --test test/*.test.cjs"

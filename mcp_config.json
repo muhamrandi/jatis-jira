@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "jatis-jira": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/bin/jatis-jira-mcp.cjs"
+      ],
+      "tools": {
+        "jira_get_issue": {
+          "eager": true
+        },
+        "jira_list_issues": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

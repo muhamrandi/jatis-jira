@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "jatis-jira",
+  "description": "Zero-dependency Jira Cloud CLI, MCP server, and general Jira-to-MR/PR workflow.",
+  "owner": {
+    "name": "Muhamad Randi",
+    "url": "https://github.com/muhamrandi"
+  },
+  "plugins": [
+    {
+      "name": "jatis-jira",
+      "description": "Read Jira issues, boards, JQL, and attachments via MCP or CLI with a general Jira-to-MR/PR workflow skill.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

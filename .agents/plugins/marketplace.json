@@ -1,0 +1,21 @@
+{
+  "name": "jatis-jira",
+  "interface": {
+    "displayName": "Jatis Jira"
+  },
+  "plugins": [
+    {
+      "name": "jatis-jira",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/muhamrandi/jatis-jira.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

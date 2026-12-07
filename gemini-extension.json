@@ -1,0 +1,14 @@
+{
+  "name": "jatis-jira",
+  "version": "1.1.0",
+  "description": "Zero-dependency Jira Cloud CLI, MCP server, and general Jira-to-MR/PR workflow.",
+  "mcpServers": {
+    "jatis-jira": {
+      "command": "node",
+      "args": [
+        "${extensionPath}${/}bin${/}jatis-jira-mcp.cjs"
+      ],
+      "cwd": "${extensionPath}"
+    }
+  }
+}

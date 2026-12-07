@@ -1,0 +1,20 @@
+{
+  "name": "jatis-jira",
+  "version": "1.1.0",
+  "description": "Zero-dependency Jira Cloud CLI, MCP server, and general Jira-to-MR/PR workflow for Antigravity, Claude Code, Codex, and Gemini CLI.",
+  "author": {
+    "name": "Muhamad Randi",
+    "url": "https://github.com/muhamrandi"
+  },
+  "homepage": "https://github.com/muhamrandi/jatis-jira",
+  "repository": "https://github.com/muhamrandi/jatis-jira",
+  "license": "MIT",
+  "mcpServers": {
+    "jatis-jira": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/bin/jatis-jira-mcp.cjs"
+      ]
+    }
+  }
+}

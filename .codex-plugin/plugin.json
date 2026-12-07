@@ -1,0 +1,31 @@
+{
+  "name": "jatis-jira",
+  "version": "1.1.0",
+  "description": "Zero-dependency Jira Cloud CLI, MCP server, and general Jira-to-MR/PR workflow.",
+  "author": {
+    "name": "Muhamad Randi",
+    "url": "https://github.com/muhamrandi"
+  },
+  "homepage": "https://github.com/muhamrandi/jatis-jira",
+  "repository": "https://github.com/muhamrandi/jatis-jira",
+  "license": "MIT",
+  "keywords": ["jira", "mcp", "gitlab", "github", "workflow"],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Jatis Jira",
+    "shortDescription": "Jira Cloud reader (CLI + MCP) and general Jira-to-MR/PR workflow",
+    "longDescription": "Zero-dependency Jira Cloud issue, Agile board, JQL, and ADF Markdown reader with an MCP server and portable branch/commit/MR/PR workflow.",
+    "developerName": "Muhamad Randi",
+    "category": "Productivity",
+    "capabilities": ["MCP servers", "Skills"],
+    "websiteURL": "https://github.com/muhamrandi/jatis-jira",
+    "defaultPrompt": [
+      "Read Jira issue PROJ-123 and summarize the requirements.",
+      "List active issues from this Jira board URL.",
+      "Follow jatis-jira-mr-workflow for this Jira ticket."
+    ],
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg"
+  }
+}
