@@ -15,6 +15,69 @@ Zero-dependency Node.js (`>=20`) Jira Cloud **CLI**, **MCP server**, and **cross
 
 ---
 
+## Requirements & External Dependencies
+
+`jatis-jira` itself has **zero third-party npm packages** (`node_modules` is not required), but the full end-to-end workflow (`jatis-jira-mr-workflow`) depends on CLI tools and auth depending on which parts you use:
+
+| Feature / Stage | Required Tools & Auth | Notes |
+| --- | --- | --- |
+| **Jira CLI & MCP (`jira_get_issue`, `jira_list_issues`)** | **Node.js `>= 20.0.0`** (+ `npm` if installing globally) + **Atlassian API Token** | Uses built-in `fetch`, `node:test`, and `AbortSignal.timeout`. Needs `JIRA_EMAIL`, `JIRA_API_TOKEN`, and `JIRA_BASE_URL` (optional for default site). |
+| **AI Plugin / MCP Host** | One of: **Antigravity (`agy`)**, **Claude Code (`claude`)**, **OpenAI Codex**, **Gemini CLI**, or any MCP client | Only needed when invoking via an AI agent instead of standalone CLI. |
+| **Branch, Commit & Push** | **`git`** with `user.name`, `user.email`, `origin` remote, and push auth (SSH key or HTTPS credential helper) | Standard Git setup for the target repository. |
+| **Pre-MR Verification** | Target repo's own build/lint/test tools (e.g. Node/npm, `eslint`, `tsc`, `vitest`, Maven/Gradle, `pytest`) | Defined by each repo's `package.json`, `AGENTS.md`, or `CLAUDE.md`. |
+| **Auto Merge Request (GitLab)** | **GitLab CLI (`glab`)** authenticated to your GitLab host (`glab auth login --hostname <host>`) | Required for CLI-based automatic MR creation on GitLab (including self-hosted hosts like `gitlab.jatis.com`). Requires a `glab` release supporting `--description-file -`. On macOS, ensure Homebrew (`/opt/homebrew/bin` or `/usr/local/bin`) is reachable. |
+| **Auto Pull Request (GitHub)** | **GitHub CLI (`gh`)** authenticated (`gh auth login`) | Required for CLI-based automatic PR creation on GitHub repositories. |
+| **Fallback when CLI / auth is missing** | Agent **browser tool/subagent** with an active Jira/GitLab/GitHub login session *(optional)* | Used only as fallback if Jira credentials or `glab`/`gh` are unavailable. |
+
+### Installing External CLIs (`glab` / `gh`)
+
+#### GitLab CLI (`glab`)
+
+```bash
+# macOS (Homebrew)
+brew install glab
+
+# Windows (WinGet or Scoop)
+winget install --id GLab.GLab -e
+# scoop install glab
+
+# Linux: install via your distro package manager or GitLab CLI releases
+
+# Authenticate (important for self-hosted GitLab hosts)
+glab auth login --hostname gitlab.jatis.com
+glab auth status --hostname gitlab.jatis.com
+```
+
+#### GitHub CLI (`gh`)
+
+```bash
+# macOS (Homebrew)
+brew install gh
+
+# Windows (WinGet or Scoop)
+winget install --id GitHub.cli -e
+# scoop install gh
+
+# Linux: install via your distro package manager or GitHub CLI releases
+
+# Authenticate
+gh auth login
+gh auth status
+```
+
+### Quick Prerequisite Check
+
+Run this before starting an end-to-end auto-MR workflow:
+
+```bash
+node -v                                      # must be >= v20
+git --version && git remote -v               # inside your project repo
+glab auth status --hostname gitlab.jatis.com # for GitLab repos
+gh auth status                               # for GitHub repos
+```
+
+---
+
 ## Setup
 
 ### 1. Install CLI (Optional if using MCP plugin only)
