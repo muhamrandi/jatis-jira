@@ -8,9 +8,21 @@ const { execFileSync } = require('node:child_process')
 const DEFAULT_BASE_URL = 'https://support-indivaragroup.atlassian.net'
 const KEYCHAIN_SERVICE = 'antigravity-jira'
 
-const getDefaultCredentialsPath = () =>
-  process.env.JIRA_CREDENTIALS_FILE ||
-  path.join(os.homedir(), '.config', 'jira', 'credentials.env')
+const getCandidateCredentialsPaths = () => {
+  if (process.env.JIRA_CREDENTIALS_FILE) {
+    return [process.env.JIRA_CREDENTIALS_FILE]
+  }
+  const candidates = [path.join(os.homedir(), '.config', 'jira', 'credentials.env')]
+  if (process.env.APPDATA) {
+    candidates.push(path.join(process.env.APPDATA, 'jatis-jira', 'credentials.env'))
+  }
+  return candidates
+}
+
+const getDefaultCredentialsPath = () => {
+  const candidates = getCandidateCredentialsPaths()
+  return candidates.find((p) => fs.existsSync(p)) || candidates[0]
+}
 
 const parseEnvFile = (filePath) => {
   if (!filePath || !fs.existsSync(filePath)) return {}
@@ -91,6 +103,7 @@ const loadConfig = (baseUrlOverride = '') => {
 module.exports = {
   DEFAULT_BASE_URL,
   KEYCHAIN_SERVICE,
+  getCandidateCredentialsPaths,
   getDefaultCredentialsPath,
   loadConfig,
   parseEnvFile,

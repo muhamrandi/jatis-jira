@@ -9,8 +9,10 @@ const path = require('node:path')
 const { promisify } = require('node:util')
 const execFile = promisify(require('node:child_process').execFile)
 
+const { getCandidateCredentialsPaths } = require('../src/config.cjs')
 const { parseTarget } = require('../src/client.cjs')
-const BIN_PATH = path.resolve(__dirname, '../bin/jatis-jira')
+const BIN_CJS_PATH = path.resolve(__dirname, '../bin/jatis-jira.cjs')
+const BIN_SH_PATH = path.resolve(__dirname, '../bin/jatis-jira')
 
 describe('parseTarget', () => {
   it('parses issue keys, browse URLs, selectedIssue, board URLs, and JQL URLs', () => {
@@ -219,8 +221,7 @@ describe('jatis-jira CLI E2E', () => {
     await new Promise((r) => server.listen(0, '127.0.0.1', r))
     baseUrl = `http://127.0.0.1:${server.address().port}`
     envBase = {
-      PATH: '/usr/bin:/bin',
-      HOME: process.env.HOME,
+      ...process.env,
       JIRA_CREDENTIALS_FILE: emptyCreds,
       JIRA_DISABLE_KEYCHAIN: '1',
       JIRA_BASE_URL: baseUrl,
@@ -234,9 +235,28 @@ describe('jatis-jira CLI E2E', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   })
 
-  it('fetches single issue and downloads attachments via wrapper under stripped PATH', async () => {
+  it('includes APPDATA credentials path fallback when APPDATA is set', () => {
+    const prevCredFile = process.env.JIRA_CREDENTIALS_FILE
+    const prevAppData = process.env.APPDATA
+    delete process.env.JIRA_CREDENTIALS_FILE
+    process.env.APPDATA = path.join(tmpDir, 'AppData', 'Roaming')
+    try {
+      const candidates = getCandidateCredentialsPaths()
+      assert.equal(
+        candidates.some((p) => p.endsWith(path.join('jatis-jira', 'credentials.env'))),
+        true
+      )
+    } finally {
+      if (prevCredFile === undefined) delete process.env.JIRA_CREDENTIALS_FILE
+      else process.env.JIRA_CREDENTIALS_FILE = prevCredFile
+      if (prevAppData === undefined) delete process.env.APPDATA
+      else process.env.APPDATA = prevAppData
+    }
+  })
+
+  it('fetches single issue and downloads attachments cross-platform via bin/jatis-jira.cjs', async () => {
     const outDir = path.join(tmpDir, 'att')
-    const { stdout } = await execFile(BIN_PATH, ['SMBAVA-5179', '--out', outDir], {
+    const { stdout } = await execFile(process.execPath, [BIN_CJS_PATH, 'SMBAVA-5179', '--out', outDir], {
       env: envBase,
     })
 
@@ -245,9 +265,22 @@ describe('jatis-jira CLI E2E', () => {
     assert.equal(fs.existsSync(path.join(outDir, '101-shot.png')), true)
   })
 
+  it(
+    'executes POSIX wrapper bin/jatis-jira under stripped PATH on macOS/Linux',
+    { skip: process.platform === 'win32' },
+    async () => {
+      const { stdout } = await execFile(BIN_SH_PATH, ['SMBAVA-5179', '--no-download'], {
+        env: { ...envBase, PATH: '/usr/bin:/bin' },
+      })
+      assert.match(stdout, /# SMBAVA-5179: Fix Modal Report/)
+    }
+  )
+
   it('fetches board URL list with groupBy=assignee and --active-only', async () => {
     const boardUrl = `${baseUrl}/jira/software/projects/SMBAVA/boards/4423?filter=project%20%3D%20SMBAVA&groupBy=assignee`
-    const { stdout } = await execFile(BIN_PATH, [boardUrl, '--active-only'], { env: envBase })
+    const { stdout } = await execFile(process.execPath, [BIN_CJS_PATH, boardUrl, '--active-only'], {
+      env: envBase,
+    })
 
     assert.match(stdout, /# Board 4423: SMBAVA Board Bug Tracking/)
     assert.match(stdout, /## Guntur \(1\)/)
@@ -256,9 +289,13 @@ describe('jatis-jira CLI E2E', () => {
   })
 
   it('paginates /rest/api/3/search/jql via nextPageToken', async () => {
-    const { stdout } = await execFile(BIN_PATH, ['--jql', 'project = SMBAVA', '--json'], {
-      env: envBase,
-    })
+    const { stdout } = await execFile(
+      process.execPath,
+      [BIN_CJS_PATH, '--jql', 'project = SMBAVA', '--json'],
+      {
+        env: envBase,
+      }
+    )
     const parsed = JSON.parse(stdout)
     assert.deepEqual(
       parsed.issues.map((i) => i.key),
@@ -268,14 +305,14 @@ describe('jatis-jira CLI E2E', () => {
 
   it('exits 2 when credentials are missing and 3 on HTTP 401', async () => {
     await assert.rejects(
-      execFile(BIN_PATH, ['SMBAVA-5179'], {
+      execFile(process.execPath, [BIN_CJS_PATH, 'SMBAVA-5179'], {
         env: { ...envBase, JIRA_API_TOKEN: '' },
       }),
       (err) => err.code === 2
     )
 
     await assert.rejects(
-      execFile(BIN_PATH, ['SMBAVA-5179'], {
+      execFile(process.execPath, [BIN_CJS_PATH, 'SMBAVA-5179'], {
         env: { ...envBase, JIRA_API_TOKEN: 'wrong-token' },
       }),
       (err) => err.code === 3

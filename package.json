@@ -5,8 +5,8 @@
   "description": "Zero-dependency Jira Cloud CLI to fetch issues, Agile board lists, ADF Markdown descriptions, and attachments.",
   "main": "./src/cli.cjs",
   "bin": {
-    "jatis-jira": "./bin/jatis-jira",
-    "jira-get": "./bin/jatis-jira"
+    "jatis-jira": "./bin/jatis-jira.cjs",
+    "jira-get": "./bin/jatis-jira.cjs"
   },
   "scripts": {
     "test": "node --test test/*.test.cjs"
