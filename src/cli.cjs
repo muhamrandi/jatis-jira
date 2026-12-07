@@ -9,8 +9,6 @@ const printUsage = () => {
   jatis-jira <ISSUE-KEY | ISSUE-URL | BOARD-URL | SEARCH-URL> [options]
   jatis-jira --jql "<JQL>" [options]
 
-  (Also available as \`jira-get\`.)
-
 Options:
   --jql <query>             Run a JQL query directly
   --group-by <mode>         Group list output: status (default), assignee, none

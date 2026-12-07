@@ -2,8 +2,6 @@
 
 Zero-dependency Node.js (`>=20`) CLI for Windows, macOS, and Linux to fetch Jira Cloud issues, Agile board lists, ADF Markdown descriptions (including tables and Google Drive `embedCard` links), comments, and image attachments.
 
-Both `jatis-jira` and `jira-get` commands are provided.
-
 ## Setup
 
 ### Option A — Cross-platform via npm (Windows, macOS, Linux)
@@ -16,13 +14,12 @@ npm link
 npm install -g .
 ```
 
-On Windows PowerShell / CMD, npm automatically creates `jatis-jira.cmd`, `jatis-jira.ps1`, `jira-get.cmd`, and `jira-get.ps1` pointing to `bin/jatis-jira.cjs` (`#!/usr/bin/env node`), so no Git Bash or WSL is needed.
+On Windows PowerShell / CMD, npm automatically creates `jatis-jira.cmd` and `jatis-jira.ps1` pointing to `bin/jatis-jira.cjs` (`#!/usr/bin/env node`), so no Git Bash or WSL is needed.
 
 ### Option B — macOS / Linux stripped-PATH symlink (for NVM + AI CLI subshells)
 
 ```bash
 ln -sf "$PWD/bin/jatis-jira" ~/.local/bin/jatis-jira
-ln -sf "$PWD/bin/jatis-jira" ~/.local/bin/jira-get
 ```
 
 ---
@@ -72,9 +69,9 @@ Or set persistent user environment variables:
 
 ```bash
 jatis-jira SMBAVA-5179
-jira-get "https://support-indivaragroup.atlassian.net/browse/SMBAVA-5179"
-jira-get SMBAVA-5179 --no-download
-jira-get SMBAVA-5179 --json
+jatis-jira "https://support-indivaragroup.atlassian.net/browse/SMBAVA-5179"
+jatis-jira SMBAVA-5179 --no-download
+jatis-jira SMBAVA-5179 --json
 ```
 
 By default, image attachments are saved to your OS temp directory (`/tmp/jira-<KEY>` on macOS/Linux, `%TEMP%\jira-<KEY>` on Windows).
