@@ -1,7 +1,7 @@
 {
   "name": "jatis-jira",
   "version": "1.1.0",
-  "description": "Zero-dependency Jira Cloud CLI, MCP server, and general Jira-to-MR/PR workflow.",
+  "description": "Jatis/Indivara Jira Cloud Automation Toolkit (CLI, MCP server, and cross-agent workflow) for Jira ticket inspection, Agile board and JQL queries, attachment downloads, and end-to-end GitLab MR / GitHub PR delivery.",
   "author": {
     "name": "Muhamad Randi",
     "url": "https://github.com/muhamrandi"
@@ -14,8 +14,8 @@
   "mcpServers": "./.codex-plugin/mcp.json",
   "interface": {
     "displayName": "Jatis Jira",
-    "shortDescription": "Jira Cloud reader (CLI + MCP) and general Jira-to-MR/PR workflow",
-    "longDescription": "Zero-dependency Jira Cloud issue, Agile board, JQL, and ADF Markdown reader with an MCP server and portable branch/commit/MR/PR workflow.",
+    "shortDescription": "Jatis/Indivara Jira Cloud Automation Toolkit (CLI + MCP) for issues, boards, JQL, attachments, and MR/PR workflows",
+    "longDescription": "Jatis/Indivara Jira Cloud Automation Toolkit (CLI, MCP server, and workflow skill) that fetches tickets with ADF Markdown descriptions, comments, and attachments, queries Agile boards and JQL filters, and automates end-to-end Git branching, verification, GitLab Merge Requests, and GitHub Pull Requests (defaults to support-indivaragroup.atlassian.net with custom Jira Cloud site support).",
     "developerName": "Muhamad Randi",
     "category": "Productivity",
     "capabilities": ["MCP servers", "Skills"],

@@ -1,6 +1,14 @@
 # jatis-jira
 
-Zero-dependency Node.js (`>=20`) Jira Cloud **CLI**, **MCP server**, and **cross-agent workflow plugin** for Windows, macOS, and Linux. Works across **Antigravity (`agy`)**, **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and any agent or terminal that supports skills or MCP.
+**Jatis/Indivara Jira Cloud Automation Toolkit** — an end-to-end **CLI**, **MCP server**, and **cross-agent workflow plugin** for automating Jira ticket analysis through to GitLab Merge Requests and GitHub Pull Requests. Built for Jatis/Indivara engineering workflows (defaulting to `https://support-indivaragroup.atlassian.net` while supporting any custom Jira Cloud site), it enables developers and AI coding agents—including **Antigravity (`agy`)**, **Claude Code**, **OpenAI Codex**, and **Gemini CLI**—to fetch Jira issues, Agile boards, JQL searches, and attachments directly from the terminal or agent chat and streamline delivery across Windows, macOS, and Linux.
+
+## What It Is For
+
+`jatis-jira` streamlines daily Jira-driven development across Jatis/Indivara and client repositories without third-party npm dependencies or manual copy-pasting from Jira:
+
+- **Read Full Jira Cloud Tickets (`jatis-jira <KEY-OR-URL>` / `jira_get_issue`)**: Fetch single issues by key, `/browse/<KEY>` URL, or board `?selectedIssue=` URL, converting Atlassian Document Format (ADF) descriptions, tables, panels, code blocks, links, and recent comments into clean Markdown (or JSON), while automatically downloading image attachments (or all attachments up to 15 MB) locally for inspection.
+- **Inspect Agile Boards & JQL Queries (`jatis-jira <BOARD-URL>` / `jira_list_issues`)**: Retrieve paginated issue lists from Jira Software board URLs (honoring `?filter=` and `?groupBy=`), search URLs, or direct JQL queries, with grouping (`status`, `assignee`, `none`), active-only filtering (excluding `Closed`, `Done`, `Cancelled`), and custom status exclusions.
+- **Automate End-to-End Jira-to-MR/PR Delivery (`jatis-jira-mr-workflow`)**: Provide AI agents with a consistent workflow to inspect ticket requirements and screenshots, create a dedicated 1-Jira-1-branch Git branch, run repository-specific lint/typecheck/test verification (`AGENTS.md` / `CLAUDE.md` rules first), and open a GitLab Merge Request (`glab`, including self-hosted hosts such as `gitlab.jatis.com`) or GitHub Pull Request (`gh`).
 
 ## What's Included
 

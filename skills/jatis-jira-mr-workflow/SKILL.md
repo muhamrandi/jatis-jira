@@ -1,14 +1,17 @@
 ---
 name: jatis-jira-mr-workflow
 description: >-
-  Use whenever the user shares a Jira ticket key or URL, asks to inspect a Jira
-  board or JQL query, or wants to implement a Jira task end-to-end (read ticket,
-  branch, verify, push, and create a GitLab Merge Request or GitHub Pull Request).
+  Jatis/Indivara end-to-end Jira Cloud and MR/PR workflow skill for reading Jira
+  tickets, Agile boards, JQL queries, ADF Markdown descriptions, comments, and
+  attachments, then branching, verifying, pushing, and opening a GitLab Merge
+  Request or GitHub Pull Request. Use whenever the user shares a Jira ticket key
+  or URL, asks to inspect a Jira board or JQL query, or wants to implement a Jira
+  task end-to-end.
 ---
 
 # Jatis Jira & MR/PR Workflow
 
-Follow this portable end-to-end workflow across any repository whenever the user shares a Jira issue/board link or asks to implement a Jira ticket and open a Merge Request / Pull Request.
+Jatis/Indivara portable end-to-end workflow across any repository whenever the user shares a Jira issue/board link or asks to implement a Jira ticket and open a Merge Request / Pull Request.
 
 > **Repository rules take precedence:** Before applying the defaults below, check the active repository's `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, or `README.md` for project-specific target branches, fork overrides, commit conventions, or test/lint commands.
 

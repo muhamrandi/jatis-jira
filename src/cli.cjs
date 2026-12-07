@@ -5,7 +5,9 @@ const { fetchBoardIssues, fetchIssue, fetchJqlIssues, parseTarget } = require('.
 const { filterIssues, formatIssueListMarkdown, formatIssueMarkdown } = require('./formatters.cjs')
 
 const printUsage = () => {
-  console.log(`Usage:
+  console.log(`Jatis/Indivara Jira Cloud CLI — fetch Jira issues, ADF Markdown descriptions, comments, attachments, Agile boards, and JQL search results.
+
+Usage:
   jatis-jira <ISSUE-KEY | ISSUE-URL | BOARD-URL | SEARCH-URL> [options]
   jatis-jira --jql "<JQL>" [options]
 

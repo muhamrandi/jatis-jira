@@ -1,7 +1,7 @@
 {
   "name": "jatis-jira",
   "version": "1.1.0",
-  "description": "Zero-dependency Jira Cloud CLI, MCP server, and general Jira-to-MR/PR workflow.",
+  "description": "Jatis/Indivara Jira Cloud Automation Toolkit (CLI, MCP server, and cross-agent workflow extension)—automating Jira ticket inspection (ADF Markdown descriptions, comments, and attachments), Agile board and JQL queries, Git branching, verification, and GitLab Merge Request / GitHub Pull Request delivery (defaults to support-indivaragroup.atlassian.net).",
   "mcpServers": {
     "jatis-jira": {
       "command": "node",

@@ -5,12 +5,12 @@
     "url": "https://github.com/muhamrandi"
   },
   "metadata": {
-    "description": "Zero-dependency Jira Cloud CLI, MCP server, and general Jira-to-MR/PR workflow."
+    "description": "Jatis/Indivara Jira Cloud Automation Toolkit (CLI, MCP server, and cross-agent workflow) for Jira ticket inspection, Agile board/JQL queries, attachment downloads, and end-to-end GitLab MR / GitHub PR delivery."
   },
   "plugins": [
     {
       "name": "jatis-jira",
-      "description": "Read Jira issues, boards, JQL, and attachments via MCP or CLI with a general Jira-to-MR/PR workflow skill.",
+      "description": "Jatis/Indivara Jira Cloud Automation Toolkit (CLI, MCP server, and workflow skill) for reading Jira tickets (ADF Markdown descriptions, comments, and attachments), querying Agile boards and JQL filters, and automating end-to-end Git branching, verification, GitLab Merge Requests, and GitHub Pull Requests (defaults to support-indivaragroup.atlassian.net).",
       "source": "./",
       "category": "productivity"
     }

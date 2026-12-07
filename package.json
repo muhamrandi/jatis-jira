@@ -2,7 +2,7 @@
   "name": "jatis-jira",
   "version": "1.1.0",
   "private": true,
-  "description": "Zero-dependency Jira Cloud CLI, MCP server, and cross-agent Jira-to-MR/PR workflow plugin.",
+  "description": "Jatis/Indivara Jira Cloud Automation Toolkit — CLI, MCP server, and cross-agent workflow plugin for Jira ticket inspection, Agile board/JQL queries, attachment downloads, and end-to-end GitLab MR / GitHub PR delivery.",
   "license": "MIT",
   "repository": {
     "type": "git",
